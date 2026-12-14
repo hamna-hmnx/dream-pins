@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dream Pins | Aesthetic Ideas</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#fffafc}
+header{position:sticky;top:0;z-index:100;background:white;display:flex;align-items:center;gap:15px;padding:14px 20px;box-shadow:0 2px 10px rgba(0,0,0,.05)}
+.logo{font-size:26px;font-weight:800;color:#e60023}
+.logo span{color:#333}
+.search{flex:1;background:#efefef;border-radius:30px;padding:12px 18px;border:none;outline:none;font-size:15px}
+.upload-btn{background:#e60023;color:white;border:none;padding:11px 20px;border-radius:30px;font-weight:bold;cursor:pointer;white-space:nowrap}
+.nav{display:flex;gap:8px;padding:14px 20px;overflow-x:auto;white-space:nowrap}
+.nav button{padding:9px 18px;border-radius:30px;border:none;background:#f0f0f0;cursor:pointer;font-weight:600}
+.nav button.active{background:#111;color:white}
+.masonry{columns:4 240px;column-gap:16px;padding:0 20px 40px}
+.pin{break-inside:avoid;margin-bottom:16px;border-radius:16px;overflow:hidden;position:relative;cursor:pointer;background:white;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.pin img{width:100%;display:block;transition:.3s}
+.pin:hover img{filter:brightness(.85)}
+.pin-info{padding:12px}
+.pin-info h3{font-size:15px}
+.pin-info p{font-size:13px;color:#888;margin-top:3px}
+.pin-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.like-btn{background:none;border:none;font-size:18px;cursor:pointer}
+.save-btn{background:#e60023;color:white;border:none;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:bold;font-size:13px}
+.save-btn.saved{background:#111}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal.open{display:flex}
+.modal-box{background:white;border-radius:20px;max-width:800px;width:100%;overflow:hidden;display:flex;max-height:90vh}
+.modal-box img{width:50%;object-fit:cover}
+.modal-content{padding:25px;flex:1;overflow-y:auto}
+.close{position:absolute;top:15px;right:20px;background:white;border:none;width:40px;height:40px;border-radius:50%;font-size:20px;cursor:pointer}
+.upload-modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:300}
+.upload-modal.open{display:flex}
+.upload-box{background:white;padding:30px;border-radius:20px;width:90%;max-width:450px;text-align:center}
+.upload-box input,.upload-box select,.upload-box textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:12px;margin:8px 0;outline:none}
+.upload-box button{width:100%;padding:13px;background:#e60023;color:white;border:none;border-radius:30px;font-weight:bold;cursor:pointer;margin-top:10px}
+.drop{border:2px dashed #e60023;border-radius:16px;padding:25px;color:#888;cursor:pointer}
+.drop img{max-width:100%;border-radius:12px;display:none}
+@media(max-width:700px){.modal-box{flex-direction:column}.modal-box img{width:100%;height:250px}.search{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">Dream<span>Pins</span></div>
+<input class="search" id="searchInput" placeholder="Search aesthetic ideas..." onkeyup="render()">
+<button class="upload-btn" onclick="openUpload()">+ Upload</button>
+</header>
+
+<div class="nav">
+<button class="active" onclick="filterCat('all',this)">All</button>
+<button onclick="filterCat('aesthetic',this)">Aesthetic</button>
+<button onclick="filterCat('fashion',this)">Fashion</button>
+<button onclick="filterCat('food',this)">Food</button>
+<button onclick="filterCat('travel',this)">Travel</button>
+<button onclick="filterCat('decor',this)">Home Decor</button>
+<button onclick="filterCat('beauty',this)">Beauty</button>
+</div>
+
+<div class="masonry" id="grid"></div>
+
+<!-- View Modal -->
+<div class="modal" id="viewModal" onclick="if(event.target==this)closeView()">
+<button class="close" onclick="closeView()">✕</button>
+<div class="modal-box">
+<img id="viewImg" src="">
+<div class="modal-content">
+<h2 id="viewTitle"></h2>
+<p id="viewDesc" style="color:#666;margin:10px 0"></p>
+<p id="viewUser" style="font-weight:bold"></p>
+<p id="viewLikes" style="margin:10px 0"></p>
+<button class="save-btn" style="padding:11px 22px" onclick="downloadCurrent()">⬇ Download Idea</button>
+</div>
+</div>
+</div>
+
+<!-- Upload Modal -->
+<div class="upload-modal" id="uploadModal">
+<div class="upload-box">
+<h2>Upload Your Idea 📌</h2>
+<p style="color:#888;font-size:14px;margin:5px 0 15px">Share your aesthetic photo with the world</p>
+<div class="drop" onclick="document.getElementById('fileInput').click()">
+<span id="dropText">Click to choose photo</span>
+<img id="previewImg">
+</div>
+<input type="file" id="fileInput" accept="image/*" hidden onchange="previewFile(event)">
+<input type="text" id="pinTitle" placeholder="Title - e.g. Cozy Autumn Vibes">
+<select id="pinCat"><option value="aesthetic">Aesthetic</option><option value="fashion">Fashion</option><option value="food">Food</option><option value="travel">Travel</option><option value="decor">Home Decor</option><option value="beauty">Beauty</option></select>
+<textarea id="pinDesc" placeholder="Describe your idea..."></textarea>
+<input type="text" id="pinUser" placeholder="Your Name">
+<button onclick="uploadPin()">Publish Pin</button>
+<button onclick="closeUpload()" style="background:#eee;color:#333">Cancel</button>
+</div>
+</div>
+
+<script>
+let currentCat='all';
+let currentImg='';
+let pins=[
+{title:"Cozy Autumn Morning",desc:"Warm coffee, soft blanket and golden leaves. Perfect slow morning.",user:"@hamna",cat:"aesthetic",likes:245,img:"https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=600",h:420},
+{title:"Minimal Outfit Inspo",desc:"Beige tones, oversized blazer and white sneakers.",user:"@ayesha",cat:"fashion",likes:512,img:"https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=600",h:550},
+{title:"Dream Cafe Latte Art",desc:"Heart latte art with croissant.",user:"@dreamcafe",cat:"food",likes:389,img:"https://images.unsplash.com/photo-1541167760496-1628856ab772?w=600",h:380},
+{title:"Santorini Sunset",desc:"White houses, blue sea and golden sunset.",user:"@travelgirl",cat:"travel",likes:892,img:"https://images.unsplash.com/photo-1613395877344-13d4a8e0d49e?w=600",h:500},
+{title:"Soft Pink Room Decor",desc:"Fairy lights, cute posters and cozy bed.",user:"@decorlover",cat:"decor",likes:634,img:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600",h:460},
+{title:"Glowy Skin Routine",desc:"Natural makeup, dewy skin look.",user:"@beautybyh",cat:"beauty",likes:421,img:"https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=600",h:520},
+{title:"Book & Coffee Aesthetic",desc:"Reading corner ideas for rainy days.",user:"@hamna",cat:"aesthetic",likes:198,img:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=600",h:360},
+{title:"Paris Street Style",desc:"Chic outfit for city walks.",user:"@fashionista",cat:"fashion",likes:310,img:"https://images.unsplash.com/photo-1509631179647-0177331693ae?w=600",h:580},
+];
+function render(){
+let q=document.getElementById('searchInput').value.toLowerCase();
+let grid=document.getElementById('grid');
+grid.innerHTML='';
+pins.filter(p=>(currentCat==='all'||p.cat===currentCat)&&(p.title.toLowerCase().includes(q)||p.cat.includes(q))).forEach((p,i)=>{
+grid.innerHTML+=`<div class="pin" onclick="openView(${i})"><img src="${p.img}"><div class="pin-info"><h3>${p.title}</h3><p>${p.desc.substring(0,60)}...</p><div class="pin-actions"><span>${p.user} • ❤️ ${p.likes}</span><button class="save-btn" onclick="event.stopPropagation();this.innerText='Saved ✓';this.classList.add('saved')">Save</button></div></div></div>`;
+});
+}
+function filterCat(c,btn){currentCat=c;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function openView(i){
+let p=pins[i];currentImg=p.img;
+document.getElementById('viewImg').src=p.img;
+document.getElementById('viewTitle').innerText=p.title;
+document.getElementById('viewDesc').innerText=p.desc;
+document.getElementById('viewUser').innerText='By '+p.user+' • '+p.cat;
+document.getElementById('viewLikes').innerText='❤️ '+p.likes+' likes';
+document.getElementById('viewModal').classList.add('open');
+}
+function closeView(){document.getElementById('viewModal').classList.remove('open');}
+function downloadCurrent(){let a=document.createElement('a');a.href=currentImg;a.download='dream-pin.jpg';a.target='_blank';a.click();}
+function openUpload(){document.getElementById('uploadModal').classList.add('open');}
+function closeUpload(){document.getElementById('uploadModal').classList.remove('open');}
+let tempImg='';
+function previewFile(e){
+let file=e.target.files[0];let r=new FileReader();
+r.onload=function(){tempImg=r.result;let img=document.getElementById('previewImg');img.src=tempImg;img.style.display='block';document.getElementById('dropText').innerText='Photo Selected ✓';};
+r.readAsDataURL(file);
+}
+function uploadPin(){
+let title=document.getElementById('pinTitle').value||'My Aesthetic Idea';
+let cat=document.getElementById('pinCat').value;
+let desc=document.getElementById('pinDesc').value||'Beautiful aesthetic idea shared by user.';
+let user=document.getElementById('pinUser').value||'@guest';
+if(!tempImg){alert('Please choose a photo first!');return;}
+pins.unshift({title,desc,user:'@'+user.replace('@',''),cat,likes:0,img:tempImg});
+render();closeUpload();
+alert('Your Pin is Published! 🎉');
+document.getElementById('pinTitle').value='';document.getElementById('pinDesc').value='';tempImg='';
+}
+render();
+</script>
+</body>
+  </html>
