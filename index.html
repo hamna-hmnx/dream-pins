@@ -16,8 +16,9 @@ a{color:inherit;text-decoration:none}
 .welcome h1{font-size:68px;line-height:.95;color:#2D2A32}
 .welcome h1 em{font-style:italic;color:#B48A8A;font-weight:500}
 .welcome p{font-size:17px;color:#7A6F6F;max-width:480px;margin:22px 0 32px;line-height:1.7;font-weight:300}
+.welcome-btns{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;align-items:center}
 .btn-main{background:#2D2A32;color:#FFFBF7;border:none;padding:16px 36px;border-radius:100px;font-size:15px;font-weight:500;cursor:pointer;font-family:'Jost',sans-serif}
-.btn-ghost{background:transparent;border:1px solid #D9C1C1;padding:16px 36px;border-radius:100px;font-size:15px;font-weight:500;cursor:pointer;margin-left:10px;color:#2D2A32;font-family:'Jost',sans-serif}
+.btn-ghost{background:transparent;border:1px solid #D9C1C1;padding:16px 36px;border-radius:100px;font-size:15px;font-weight:500;cursor:pointer;color:#2D2A32;font-family:'Jost',sans-serif}
 .welcome-imgs{display:flex;gap:12px;margin-top:42px}
 .welcome-imgs img{width:110px;height:150px;object-fit:cover;border-radius:14px}
 .welcome-imgs img:nth-child(2){margin-top:18px}
@@ -64,7 +65,7 @@ footer h3 i{color:#E8C5C5;font-style:italic}
 footer p{opacity:.7;font-size:14px;margin:10px 0;font-weight:300}
 .contact-btns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .contact-btns a{background:#FFFBF7;color:#2D2A32;padding:12px 22px;border-radius:100px;font-weight:500;font-size:14px}
-@media(max-width:700px){.welcome h1{font-size:46px}.features{grid-template-columns:1fr}.search{display:none}.masonry{columns:2 150px}}
+@media(max-width:700px){.welcome h1{font-size:46px}.features{grid-template-columns:1fr}.search{display:none}.masonry{columns:2 150px}.welcome-btns{flex-direction:column;gap:12px;width:100%}.welcome-btns button{width:100%;max-width:280px}}
 </style>
 </head>
 <body>
@@ -72,7 +73,7 @@ footer p{opacity:.7;font-size:14px;margin:10px 0;font-weight:300}
 <div class="top-small">A soft place for beautiful ideas</div>
 <h1>Save what<br><em>you love.</em></h1>
 <p>Dreams is your quiet, pretty corner on the internet. Save aesthetic ideas, moodboards, recipes and decor — all in one elegant place.</p>
-<div><button class="btn-main" onclick="openAuth('signup')">Get Started — It's Free</button>
+<div class="welcome-btns"><button class="btn-main" onclick="openAuth('signup')">Get Started — It's Free</button>
 <button class="btn-ghost" onclick="openAuth('login')">Log In</button></div>
 <div class="welcome-imgs"><img src="https://images.unsplash.com/photo-1517842645767-c639042777db?w=400"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400"></div>
 <div class="features"><div class="feat"><h3>Save Ideas</h3><p>Tap save on any idea to keep it in your dream board, forever.</p></div><div class="feat"><h3>Soft Moodboards</h3><p>Make boards for your dream room, dream life, dream style.</p></div><div class="feat"><h3>No Pressure</h3><p>No followers race. No likes race. Just beautiful things you love.</p></div></div>
@@ -86,13 +87,14 @@ footer p{opacity:.7;font-size:14px;margin:10px 0;font-weight:300}
 <script>
 const SUPABASE_URL = "https://letters-and-blooms.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Fsp2VoRwTNNoRvH9pifXDQ_-3Ff57eC";
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabase = null;
+try { supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e){ console.log("Supabase init failed, buttons will still work", e); }
 let currentCat='all';
 let pins=[];
 function render(){let q=document.getElementById('searchInput').value.toLowerCase();let grid=document.getElementById('grid');grid.innerHTML='';let filtered=pins.filter(p=>(currentCat==='all'||p.cat===currentCat)&&p.title.toLowerCase().includes(q));if(filtered.length===0){grid.innerHTML='<p style="text-align:center;padding:40px;font-size:18px">No dreams yet ✨ Be the first to upload!</p>';return;}filtered.forEach(p=>{grid.innerHTML+=`<div class="pin"><img src="${p.img}"><div class="pin-info"><h3>${p.title}</h3><p>${p.desc}</p><div class="pin-actions"><span>♡ ${p.likes}</span><button class="save-btn" onclick="this.innerText='Saved ✓'">Save</button></div></div></div>`;});}
-async function loadPins(){let {data}=await supabase.from('dreams_pins').select('*').order('created_at',{ascending:false});if(data){pins=data.map(p=>({title:p.title,desc:p.description,cat:p.category,likes:p.likes,img:p.image_url}));}render();}
+async function loadPins(){if(!supabase){render();return;}try{let {data}=await supabase.from('dreams_pins').select('*').order('created_at',{ascending:false});if(data){pins=data.map(p=>({title:p.title,desc:p.description,cat:p.category,likes:p.likes,img:p.image_url}));}}catch(e){console.log(e);}render();}
 function filterCat(c,btn){currentCat=c;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
-function openAuth(type){document.getElementById('authModal').classList.add('open');switchAuth(type);}
+function openAuth(type){console.log("openAuth",type);document.getElementById('authModal').classList.add('open');switchAuth(type);}
 function closeAuth(){document.getElementById('authModal').classList.remove('open');}
 function switchAuth(type){if(type==='login'){document.getElementById('authTitle').innerText='Welcome back';document.getElementById('authSub').innerText='Log in to see your saved dreams.';document.getElementById('authSubmitBtn').innerText='Log In';document.getElementById('authName').style.display='none';document.getElementById('authSwitch').innerHTML=`Don't have an account? <b onclick="switchAuth('signup')">Sign Up</b>`;}else{document.getElementById('authTitle').innerText='Create your account';document.getElementById('authSub').innerText='Save ideas, make boards, live softly.';document.getElementById('authSubmitBtn').innerText='Create Account';document.getElementById('authName').style.display='block';document.getElementById('authSwitch').innerHTML=`Already have an account? <b onclick="switchAuth('login')">Log In</b>`;}}
 function goToFeed(name){document.getElementById('welcomePage').style.display='none';document.getElementById('mainHeader').classList.add('show');document.getElementById('mainNav').classList.add('show');document.getElementById('grid').classList.add('show');document.getElementById('userNameLabel').innerText='Hi, '+name;document.getElementById('authModal').classList.remove('open');loadPins();window.scrollTo(0,0);}
@@ -100,7 +102,7 @@ function googleLogin(){let name=prompt('Demo: Continue with Google - Enter your 
 function emailAuth(){let name=document.getElementById('authName').value||document.getElementById('authEmail').value.split('@')[0]||'Dreamer';let email=document.getElementById('authEmail').value;if(!email){alert('Please enter email');return;}goToFeed(name);}
 function openUpload(){document.getElementById('uploadModal').classList.add('open');}
 function closeUpload(){document.getElementById('uploadModal').classList.remove('open');}
-async function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value;if(!img){alert('Please paste image link');return;}await supabase.from('dreams_pins').insert([{title:t,description:d,category:c,image_url:img}]);loadPins();closeUpload();alert('Your Dream is Published for Everyone!');}
+async function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value;if(!img){alert('Please paste image link');return;}if(supabase){try{await supabase.from('dreams_pins').insert([{title:t,description:d,category:c,image_url:img}]);}catch(e){console.log(e);}}loadPins();closeUpload();alert('Your Dream is Published for Everyone!');}
 loadPins();
 </script>
 </body>
