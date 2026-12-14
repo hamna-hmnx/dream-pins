@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dreams — Save What You Love</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif}
+body{background:#fdf6ff;color:#3a2a4a}
+a{color:inherit;text-decoration:none}
+:root{--pink:#ffb6d9;--purple:#c9a7ff}
+.welcome{min-height:100vh;background:linear-gradient(180deg,#ffe3f0 0%,#e9d5ff 50%,#fdf6ff 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 20px}
+.welcome h1{font-size:62px;line-height:1;letter-spacing:-1px}
+.welcome h1 span{background:linear-gradient(90deg,#ff7eb6,#a06bff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.welcome p{font-size:18px;color:#6b4a7a;max-width:520px;margin:16px 0 28px;line-height:1.6}
+.pill-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:28px}
+.pill-row span{background:white;padding:8px 16px;border-radius:30px;font-size:13px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.05)}
+.btn-main{background:#3a2a4a;color:white;border:none;padding:15px 34px;border-radius:30px;font-size:16px;font-weight:bold;cursor:pointer}
+.btn-ghost{background:white;border:1px solid #e9d5ff;padding:15px 34px;border-radius:30px;font-size:16px;font-weight:bold;cursor:pointer;margin-left:10px}
+.features{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;max-width:800px;width:100%;margin-top:40px}
+.feat{background:rgba(255,255,255,.75);backdrop-filter:blur(10px);padding:20px;border-radius:20px;text-align:left}
+.feat h3{font-size:16px;margin-bottom:6px}
+.feat p{font-size:14px !important;margin:0 !important;color:#7a6a88 !important}
+header{display:none;position:sticky;top:0;z-index:100;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);padding:14px 20px;align-items:center;gap:14px}
+header.show{display:flex}
+.logo{font-size:26px;font-weight:900}
+.logo span{background:linear-gradient(90deg,#ff7eb6,#a06bff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.search{flex:1;background:#f3e8ff;border:none;padding:12px 18px;border-radius:30px;outline:none}
+.top-btn{background:#3a2a4a;color:white;border:none;padding:11px 18px;border-radius:30px;font-weight:bold;cursor:pointer}
+.nav{display:none;gap:8px;padding:14px 20px;overflow-x:auto;white-space:nowrap}
+.nav.show{display:flex}
+.nav button{padding:9px 18px;border-radius:30px;border:none;background:white;cursor:pointer;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.nav button.active{background:#3a2a4a;color:white}
+.masonry{display:none;columns:4 240px;column-gap:16px;padding:0 20px 30px}
+.masonry.show{columns:4 240px}
+.pin{break-inside:avoid;margin-bottom:16px;border-radius:20px;overflow:hidden;background:white;box-shadow:0 4px 16px rgba(160,107,255,.08);cursor:pointer}
+.pin img{width:100%;display:block}
+.pin-info{padding:13px}
+.pin-info h3{font-size:15px}
+.pin-info p{font-size:13px;color:#8a7a99;margin-top:4px}
+.pin-actions{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.save-btn{background:linear-gradient(90deg,#ff7eb6,#a06bff);color:white;border:none;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:bold}
+.modal{position:fixed;inset:0;background:rgba(58,42,74,.5);backdrop-filter:blur(5px);display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
+.modal.open{display:flex}
+.auth-box{background:white;width:100%;max-width:420px;border-radius:28px;padding:28px;text-align:center;position:relative}
+.auth-box h2{font-size:26px;margin-bottom:6px}
+.auth-box p{color:#888;font-size:14px;margin-bottom:18px}
+.google-btn{width:100%;padding:13px;border:1px solid #ddd;border-radius:30px;background:white;font-weight:bold;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.divider{display:flex;align-items:center;gap:10px;color:#aaa;font-size:12px;margin:16px 0}
+.divider:before,.divider:after{content:"";flex:1;height:1px;background:#eee}
+.auth-box input{width:100%;padding:13px 16px;border:1px solid #eee;background:#faf7ff;border-radius:14px;margin-bottom:10px;outline:none}
+.auth-box .submit{width:100%;padding:13px;background:#3a2a4a;color:white;border:none;border-radius:30px;font-weight:bold;cursor:pointer;margin-top:4px}
+.switch{font-size:13px;margin-top:14px;color:#888}
+.switch b{color:#a06bff;cursor:pointer}
+.close-x{position:absolute;top:14px;right:16px;background:none;border:none;font-size:20px;cursor:pointer}
+footer{background:#3a2a4a;color:white;padding:36px 20px;text-align:center;margin-top:20px}
+footer h3{font-size:24px}
+footer h3 span{color:#ffb6d9}
+footer p{opacity:.8;font-size:14px;margin:8px 0}
+.contact-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.contact-btns a{background:white;color:#3a2a4a;padding:11px 22px;border-radius:30px;font-weight:bold;font-size:14px}
+@media(max-width:700px){.welcome h1{font-size:44px}.features{grid-template-columns:1fr}.search{display:none}.masonry{columns:2 150px}}
+</style>
+</head>
+<body>
+
+<div class="welcome" id="welcomePage">
+<div class="pill-row"><span>✨ Aesthetic</span><span>🌸 Soft Life</span><span>📚 Study Vibes</span><span>☕ Cafe Moments</span></div>
+<h1>Save What<br><span>You Love.</span></h1>
+<p><b>Dreams</b> is your soft corner on the internet. Save aesthetic ideas, moodboards, recipes, decor and study inspiration — all in one dreamy place.</p>
+<div>
+<button class="btn-main" onclick="openAuth('signup')">Get Started — It's Free</button>
+<button class="btn-ghost" onclick="openAuth('login')">Log In</button>
+</div>
+<div class="features">
+<div class="feat"><h3>📌 Save Ideas</h3><p>Tap Save on any idea to keep it in your dream board forever.</p></div>
+<div class="feat"><h3>🎀 Pastel Moodboards</h3><p>Create boards for your dream room, dream life, dream style.</p></div>
+<div class="feat"><h3>💌 No Pressure</h3><p>No followers count. No likes race. Just beautiful things you love.</p></div>
+</div>
+<p style="font-size:13px;margin-top:24px;opacity:.7">Made with love for girls who love pretty things ✨</p>
+</div>
+
+<header id="mainHeader">
+<div class="logo">Dreams<span>✨</span></div>
+<input class="search" id="searchInput" placeholder="Search dreams... coffee, study, decor..." onkeyup="render()">
+<span id="userNameLabel" style="font-weight:bold;font-size:14px"></span>
+<button class="top-btn" onclick="openUpload()">+ New Idea</button>
+</header>
+
+<div class="nav" id="mainNav">
+<button class="active" onclick="filterCat('all',this)">All Dreams</button>
+<button onclick="filterCat('aesthetic',this)">Aesthetic</button>
+<button onclick="filterCat('study',this)">Study</button>
+<button onclick="filterCat('food',this)">Food</button>
+<button onclick="filterCat('decor',this)">Decor</button>
+<button onclick="filterCat('travel',this)">Travel</button>
+</div>
+
+<div class="masonry" id="grid"></div>
+
+<div class="modal" id="authModal">
+<div class="auth-box">
+<button class="close-x" onclick="closeAuth()">✕</button>
+<h2 id="authTitle">Create your Dreams account</h2>
+<p id="authSub">Save ideas, make boards, live softly.</p>
+<button class="google-btn" onclick="googleLogin()"><img src="https://www.google.com/favicon.ico" width="18"> Continue with Google</button>
+<div class="divider">OR CONTINUE WITH EMAIL</div>
+<input type="text" id="authName" placeholder="Your Name (for Sign Up)">
+<input type="email" id="authEmail" placeholder="Email Address">
+<input type="password" id="authPass" placeholder="Password">
+<button class="submit" id="authSubmitBtn" onclick="emailAuth()">Create Account</button>
+<div class="switch" id="authSwitch">Already have an account? <b onclick="switchAuth('login')">Log In</b></div>
+</div>
+</div>
+
+<div class="modal" id="uploadModal">
+<div class="auth-box">
+<button class="close-x" onclick="closeUpload()">✕</button>
+<h2>Add a New Dream</h2>
+<p>Share an aesthetic idea — no people, only vibes.</p>
+<input type="text" id="pinTitle" placeholder="Title - e.g. Cozy Study Desk">
+<select id="pinCat" style="width:100%;padding:13px;border:1px solid #eee;background:#faf7ff;border-radius:14px;margin-bottom:10px"><option value="aesthetic">Aesthetic</option><option value="study">Study</option><option value="food">Food</option><option value="decor">Decor</option><option value="travel">Travel</option></select>
+<input type="text" id="pinImg" placeholder="Paste Image Link (Unsplash / Pinterest link)">
+<input type="text" id="pinDesc" placeholder="Describe this dream...">
+<button class="submit" onclick="addPin()">Publish Dream ✨</button>
+</div>
+</div>
+
+<footer>
+<h3>Dreams<span>✨</span></h3>
+<p>Save what you love. Live what you dream.</p>
+<p>Have an idea, collab or feedback? Let's talk!</p>
+<div class="contact-btns">
+<a href="https://instagram.com/hmnxcrafts" target="_blank">📸 Instagram: @hmnxcrafts</a>
+<a href="mailto:hamnamanzoor0122@gmail.com">💌 Email: hamnamanzoor0122@gmail.com</a>
+</div>
+<p style="font-size:12px;margin-top:18px;opacity:.5">© 2026 Dreams | Made by Hamna Manzoor</p>
+</footer>
+
+<script>
+let currentCat='all';
+let pins=[
+{title:"Cozy Study Desk",desc:"Warm lamp, cute notebooks, iced coffee. Study but make it dreamy.",user:"dreams",cat:"study",likes:214,img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600"},
+{title:"Pink Cafe Vibes",desc:"Strawberry latte, croissant and soft pink cafe.",user:"dreams",cat:"food",likes:342,img:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600"},
+{title:"Dreamy Bookshelf",desc:"Books, fairy lights and a cup of tea.",user:"dreams",cat:"decor",likes:189,img:"https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600"},
+{title:"Lavender Sky",desc:"Purple sunset over calm water.",user:"dreams",cat:"travel",likes:456,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600"},
+{title:"Soft Girl Stationery",desc:"Pastel pens, stickers, journals.",user:"dreams",cat:"aesthetic",likes:298,img:"https://images.unsplash.com/photo-1517842645767-c639042777db?w=600"},
+{title:"Matcha Morning",desc:"Iced matcha, journaling and slow mornings.",user:"dreams",cat:"food",likes:267,img:"https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=600"},
+{title:"Cozy Bedroom Decor",desc:"White bedding, fairy lights, soft pillows.",user:"dreams",cat:"decor",likes:521,img:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600"},
+{title:"Flower Flatlay",desc:"Pink tulips and a book on a pastel table.",user:"dreams",cat:"aesthetic",likes:175,img:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600"},
+];
+function render(){let q=document.getElementById('searchInput').value.toLowerCase();let grid=document.getElementById('grid');grid.innerHTML='';pins.filter(p=>(currentCat==='all'||p.cat===currentCat)&&p.title.toLowerCase().includes(q)).forEach(p=>{grid.innerHTML+=`<div class="pin"><img src="${p.img}"><div class="pin-info"><h3>${p.title}</h3><p>${p.desc}</p><div class="pin-actions"><span>❤️ ${p.likes}</span><button class="save-btn" onclick="this.innerText='Saved ✓'">Save</button></div></div></div>`;});}
+function filterCat(c,btn){currentCat=c;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+function openAuth(type){document.getElementById('authModal').classList.add('open');switchAuth(type);}
+function closeAuth(){document.getElementById('authModal').classList.remove('open');}
+function switchAuth(type){if(type==='login'){document.getElementById('authTitle').innerText='Welcome back to Dreams';document.getElementById('authSub').innerText='Log in to see your saved dreams.';document.getElementById('authSubmitBtn').innerText='Log In';document.getElementById('authName').style.display='none';document.getElementById('authSwitch').innerHTML=`Don't have an account? <b onclick="switchAuth('signup')">Sign Up</b>`;}else{document.getElementById('authTitle').innerText='Create your Dreams account';document.getElementById('authSub').innerText='Save ideas, make boards, live softly.';document.getElementById('authSubmitBtn').innerText='Create Account';document.getElementById('authName').style.display='block';document.getElementById('authSwitch').innerHTML=`Already have an account? <b onclick="switchAuth('login')">Log In</b>`;}}
+function goToFeed(name){document.getElementById('welcomePage').style.display='none';document.getElementById('mainHeader').classList.add('show');document.getElementById('mainNav').classList.add('show');document.getElementById('grid').classList.add('show');document.getElementById('userNameLabel').innerText='Hi, '+name+' ✨';document.getElementById('authModal').classList.remove('open');render();window.scrollTo(0,0);}
+function googleLogin(){let name=prompt('Demo: Continue with Google - Enter your name','Hamna');if(name)goToFeed(name);}
+function emailAuth(){let name=document.getElementById('authName').value||document.getElementById('authEmail').value.split('@')[0]||'Dreamer';let email=document.getElementById('authEmail').value;if(!email){alert('Please enter email');return;}goToFeed(name);}
+function openUpload(){document.getElementById('uploadModal').classList.add('open');}
+function closeUpload(){document.getElementById('uploadModal').classList.remove('open');}
+function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value||'https://images.unsplash.com/photo-1517842645767-c639042777db?w=600';pins.unshift({title:t,desc:d,user:'you',cat:c,likes:0,img});render();closeUpload();alert('Your Dream is Published! ✨');}
+render();
+</script>
+</body>
+</html>
