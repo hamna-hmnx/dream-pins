@@ -5,189 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dreams — Save What You Love</title>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#FFFBF7;color:#2D2A32;font-family:'Jost',sans-serif}
 h1,h2,h3{font-family:'Playfair Display',serif;font-weight:500}
 a{color:inherit;text-decoration:none}
-
-/* WELCOME - ELEGANT */
-.welcome{min-height:100vh;background:#FFFBF7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px;position:relative}
-.welcome::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:#E8C5C5}
+.welcome{min-height:100vh;background:#FFFBF7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 20px}
 .top-small{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#B48A8A;margin-bottom:22px}
-.welcome h1{font-size:68px;line-height:0.95;color:#2D2A32}
+.welcome h1{font-size:68px;line-height:.95;color:#2D2A32}
 .welcome h1 em{font-style:italic;color:#B48A8A;font-weight:500}
 .welcome p{font-size:17px;color:#7A6F6F;max-width:480px;margin:22px 0 32px;line-height:1.7;font-weight:300}
-.btn-main{background:#2D2A32;color:#FFFBF7;border:none;padding:16px 36px;border-radius:100px;font-size:15px;font-weight:500;cursor:pointer;font-family:'Jost',sans-serif;letter-spacing:.3px}
+.btn-main{background:#2D2A32;color:#FFFBF7;border:none;padding:16px 36px;border-radius:100px;font-size:15px;font-weight:500;cursor:pointer;font-family:'Jost',sans-serif}
 .btn-ghost{background:transparent;border:1px solid #D9C1C1;padding:16px 36px;border-radius:100px;font-size:15px;font-weight:500;cursor:pointer;margin-left:10px;color:#2D2A32;font-family:'Jost',sans-serif}
 .welcome-imgs{display:flex;gap:12px;margin-top:42px}
 .welcome-imgs img{width:110px;height:150px;object-fit:cover;border-radius:14px}
 .welcome-imgs img:nth-child(2){margin-top:18px}
-.welcome-imgs img:nth-child(3){margin-top:-8px}
 .features{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px;max-width:820px;width:100%;margin-top:44px;text-align:left}
 .feat{border-top:1px solid #EDE0E0;padding-top:16px}
 .feat h3{font-size:19px;margin-bottom:6px}
-.feat p{font-size:14px !important;margin:0 !important;color:#8A7F7F !important;line-height:1.6}
-
-/* HEADER */
-header{display:none;position:sticky;top:0;z-index:100;background:rgba(255,251,247,.95);backdrop-filter:blur(10px);padding:16px 24px;align-items:center;gap:16px;border-bottom:1px solid #F0E6E6}
+.feat p{font-size:14px!important;margin:0!important;color:#8A7F7F!important;line-height:1.6}
+header{display:none;position:sticky;top:0;z-index:100;background:rgba(255,251,247,.95);padding:16px 24px;align-items:center;gap:16px;border-bottom:1px solid #F0E6E6}
 header.show{display:flex}
 .logo{font-family:'Playfair Display',serif;font-size:28px;font-weight:600}
 .logo i{color:#B48A8A;font-style:italic}
 .search{flex:1;background:#F5EDE8;border:none;padding:12px 18px;border-radius:100px;outline:none;font-family:'Jost',sans-serif}
-.top-btn{background:#2D2A32;color:white;border:none;padding:11px 20px;border-radius:100px;font-weight:500;cursor:pointer;font-family:'Jost',sans-serif}
+.top-btn{background:#2D2A32;color:white;border:none;padding:11px 20px;border-radius:100px;cursor:pointer;font-family:'Jost',sans-serif}
 .nav{display:none;gap:8px;padding:16px 24px;overflow-x:auto;white-space:nowrap}
 .nav.show{display:flex}
-.nav button{padding:9px 18px;border-radius:100px;border:1px solid #EDE0E0;background:white;cursor:pointer;font-weight:400;font-family:'Jost',sans-serif}
-.nav button.active{background:#2D2A32;color:white;border-color:#2D2A32}
-
-/* GRID */
+.nav button{padding:9px 18px;border-radius:100px;border:1px solid #EDE0E0;background:white;cursor:pointer;font-family:'Jost',sans-serif}
+.nav button.active{background:#2D2A32;color:white}
 .masonry{display:none;columns:4 240px;column-gap:18px;padding:0 24px 30px}
 .masonry.show{columns:4 240px}
-.pin{break-inside:avoid;margin-bottom:18px;border-radius:18px;overflow:hidden;background:white;border:1px solid #F0E6E6;cursor:pointer}
+.pin{break-inside:avoid;margin-bottom:18px;border-radius:18px;overflow:hidden;background:white;border:1px solid #F0E6E6}
 .pin img{width:100%;display:block}
 .pin-info{padding:14px}
 .pin-info h3{font-size:17px}
 .pin-info p{font-size:13px;color:#8A7F7F;margin-top:5px;line-height:1.5;font-weight:300}
 .pin-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
-.save-btn{background:#2D2A32;color:white;border:none;padding:8px 16px;border-radius:100px;cursor:pointer;font-weight:500;font-size:13px;font-family:'Jost',sans-serif}
-.save-btn.saved{background:#B48A8A}
-
-/* AUTH */
-.modal{position:fixed;inset:0;background:rgba(45,42,50,.45);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
+.save-btn{background:#2D2A32;color:white;border:none;padding:8px 16px;border-radius:100px;cursor:pointer;font-size:13px;font-family:'Jost',sans-serif}
+.modal{position:fixed;inset:0;background:rgba(45,42,50,.45);display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
 .modal.open{display:flex}
 .auth-box{background:#FFFBF7;width:100%;max-width:400px;border-radius:24px;padding:32px 28px;text-align:center;position:relative}
 .auth-box h2{font-size:28px;margin-bottom:6px}
 .auth-box p{color:#8A7F7F;font-size:14px;margin-bottom:20px;font-weight:300}
-.google-btn{width:100%;padding:13px;border:1px solid #E5D5D5;border-radius:100px;background:white;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Jost',sans-serif}
-.divider{display:flex;align-items:center;gap:10px;color:#B0A0A0;font-size:11px;letter-spacing:1px;margin:18px 0}
+.google-btn{width:100%;padding:13px;border:1px solid #E5D5D5;border-radius:100px;background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;font-family:'Jost',sans-serif}
+.divider{display:flex;align-items:center;gap:10px;color:#B0A0A0;font-size:11px;margin:18px 0}
 .divider:before,.divider:after{content:"";flex:1;height:1px;background:#EEE0E0}
 .auth-box input{width:100%;padding:13px 16px;border:1px solid #EEE0E0;background:white;border-radius:14px;margin-bottom:10px;outline:none;font-family:'Jost',sans-serif}
-.auth-box .submit{width:100%;padding:14px;background:#2D2A32;color:white;border:none;border-radius:100px;font-weight:500;cursor:pointer;margin-top:4px;font-family:'Jost',sans-serif}
-.guest-btn{width:100%;padding:13px;background:transparent;border:1px solid #D9C1C1;color:#2D2A32;border-radius:100px;font-weight:500;cursor:pointer;margin-top:10px;font-family:'Jost',sans-serif}
+.auth-box .submit{width:100%;padding:14px;background:#2D2A32;color:white;border:none;border-radius:100px;cursor:pointer;font-family:'Jost',sans-serif}
+.guest-btn{width:100%;padding:13px;background:transparent;border:1px solid #D9C1C1;color:#2D2A32;border-radius:100px;cursor:pointer;margin-top:10px;font-family:'Jost',sans-serif}
 .switch{font-size:13px;margin-top:16px;color:#8A7F7F}
 .switch b{color:#2D2A32;cursor:pointer}
 .close-x{position:absolute;top:14px;right:16px;background:none;border:none;font-size:18px;cursor:pointer}
-
-/* FOOTER */
 footer{background:#2D2A32;color:#FFFBF7;padding:42px 20px;text-align:center}
 footer h3{font-size:28px}
 footer h3 i{color:#E8C5C5;font-style:italic}
 footer p{opacity:.7;font-size:14px;margin:10px 0;font-weight:300}
 .contact-btns{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
 .contact-btns a{background:#FFFBF7;color:#2D2A32;padding:12px 22px;border-radius:100px;font-weight:500;font-size:14px}
-@media(max-width:700px){.welcome h1{font-size:46px}.features{grid-template-columns:1fr}.search{display:none}.masonry{columns:2 150px}.welcome-imgs img{width:90px;height:120px}}
+@media(max-width:700px){.welcome h1{font-size:46px}.features{grid-template-columns:1fr}.search{display:none}.masonry{columns:2 150px}}
 </style>
 </head>
 <body>
-
-<!-- WELCOME -->
 <div class="welcome" id="welcomePage">
 <div class="top-small">A soft place for beautiful ideas</div>
 <h1>Save what<br><em>you love.</em></h1>
 <p>Dreams is your quiet, pretty corner on the internet. Save aesthetic ideas, moodboards, recipes and decor — all in one elegant place.</p>
-<div>
-<button class="btn-main" onclick="openAuth('signup')">Get Started — It's Free</button>
-<button class="btn-ghost" onclick="openAuth('login')">Log In</button>
+<div><button class="btn-main" onclick="openAuth('signup')">Get Started — It's Free</button>
+<button class="btn-ghost" onclick="openAuth('login')">Log In</button></div>
+<div class="welcome-imgs"><img src="https://images.unsplash.com/photo-1517842645767-c639042777db?w=400"><img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400"><img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400"></div>
+<div class="features"><div class="feat"><h3>Save Ideas</h3><p>Tap save on any idea to keep it in your dream board, forever.</p></div><div class="feat"><h3>Soft Moodboards</h3><p>Make boards for your dream room, dream life, dream style.</p></div><div class="feat"><h3>No Pressure</h3><p>No followers race. No likes race. Just beautiful things you love.</p></div></div>
 </div>
-<div class="welcome-imgs">
-<img src="https://images.unsplash.com/photo-1517842645767-c639042777db?w=400">
-<img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=400">
-<img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400">
-</div>
-<div class="features">
-<div class="feat"><h3>Save Ideas</h3><p>Tap save on any idea to keep it in your dream board, forever.</p></div>
-<div class="feat"><h3>Soft Moodboards</h3><p>Make boards for your dream room, dream life, dream style.</p></div>
-<div class="feat"><h3>No Pressure</h3><p>No followers race. No likes race. Just beautiful things you love.</p></div>
-</div>
-<p style="font-size:12px;margin-top:28px;letter-spacing:1px;opacity:.6">MADE WITH LOVE — FOR GIRLS WHO LOVE PRETTY THINGS</p>
-</div>
-
-<!-- HEADER -->
-<header id="mainHeader">
-<div class="logo">Dreams<i>.</i></div>
-<input class="search" id="searchInput" placeholder="Search dreams... coffee, study, decor..." onkeyup="render()">
-<span id="userNameLabel" style="font-weight:500;font-size:14px"></span>
-<button class="top-btn" onclick="openUpload()">+ New Idea</button>
-</header>
-
-<div class="nav" id="mainNav">
-<button class="active" onclick="filterCat('all',this)">All Dreams</button>
-<button onclick="filterCat('aesthetic',this)">Aesthetic</button>
-<button onclick="filterCat('study',this)">Study</button>
-<button onclick="filterCat('food',this)">Food</button>
-<button onclick="filterCat('decor',this)">Decor</button>
-<button onclick="filterCat('travel',this)">Travel</button>
-</div>
-
+<header id="mainHeader"><div class="logo">Dreams<i>.</i></div><input class="search" id="searchInput" placeholder="Search dreams..." onkeyup="render()"><span id="userNameLabel" style="font-weight:500;font-size:14px"></span><button class="top-btn" onclick="openUpload()">+ New Idea</button></header>
+<div class="nav" id="mainNav"><button class="active" onclick="filterCat('all',this)">All Dreams</button><button onclick="filterCat('aesthetic',this)">Aesthetic</button><button onclick="filterCat('study',this)">Study</button><button onclick="filterCat('food',this)">Food</button><button onclick="filterCat('decor',this)">Decor</button><button onclick="filterCat('travel',this)">Travel</button></div>
 <div class="masonry" id="grid"></div>
-
-<!-- AUTH -->
-<div class="modal" id="authModal">
-<div class="auth-box">
-<button class="close-x" onclick="closeAuth()">✕</button>
-<h2 id="authTitle">Create your account</h2>
-<p id="authSub">Save ideas, make boards, live softly.</p>
-<button class="google-btn" onclick="googleLogin()"><img src="https://www.google.com/favicon.ico" width="18"> Continue with Google</button>
-<div class="divider">OR CONTINUE WITH EMAIL</div>
-<input type="text" id="authName" placeholder="Your Name">
-<input type="email" id="authEmail" placeholder="Email Address">
-<input type="password" id="authPass" placeholder="Password">
-<button class="submit" id="authSubmitBtn" onclick="emailAuth()">Create Account</button>
-<button class="guest-btn" onclick="goToFeed('Guest')">Explore as Guest →</button>
-<div class="switch" id="authSwitch">Already have an account? <b onclick="switchAuth('login')">Log In</b></div>
-</div>
-</div>
-
-<!-- UPLOAD -->
-<div class="modal" id="uploadModal">
-<div class="auth-box">
-<button class="close-x" onclick="closeUpload()">✕</button>
-<h2>Add a New Dream</h2>
-<p>Share an aesthetic idea — only vibes, no noise.</p>
-<input type="text" id="pinTitle" placeholder="Title - e.g. Cozy Study Desk">
-<select id="pinCat" style="width:100%;padding:13px;border:1px solid #EEE0E0;background:white;border-radius:14px;margin-bottom:10px;font-family:'Jost'"><option value="aesthetic">Aesthetic</option><option value="study">Study</option><option value="food">Food</option><option value="decor">Decor</option><option value="travel">Travel</option></select>
-<input type="text" id="pinImg" placeholder="Paste Image Link">
-<input type="text" id="pinDesc" placeholder="Describe this dream...">
-<button class="submit" onclick="addPin()">Publish Dream</button>
-</div>
-</div>
-
-<footer>
-<h3>Dreams<i>.</i></h3>
-<p>Save what you love. Live what you dream.</p>
-<p>Have an idea, collab or feedback? Let's talk!</p>
-<div class="contact-btns">
-<a href="https://instagram.com/hmnxcrafts" target="_blank">Instagram — @hmnxcrafts</a>
-<a href="mailto:hamnamanzoor0122@gmail.com">Email — hamnamanzoor0122@gmail.com</a>
-</div>
-<p style="font-size:12px;margin-top:18px;opacity:.5">© 2026 Dreams | Made by Hamna Manzoor</p>
-</footer>
-
+<div class="modal" id="authModal"><div class="auth-box"><button class="close-x" onclick="closeAuth()">✕</button><h2 id="authTitle">Create your account</h2><p id="authSub">Save ideas, make boards, live softly.</p><button class="google-btn" onclick="googleLogin()"><img src="https://www.google.com/favicon.ico" width="18"> Continue with Google</button><div class="divider">OR CONTINUE WITH EMAIL</div><input type="text" id="authName" placeholder="Your Name"><input type="email" id="authEmail" placeholder="Email Address"><input type="password" id="authPass" placeholder="Password"><button class="submit" id="authSubmitBtn" onclick="emailAuth()">Create Account</button><button class="guest-btn" onclick="goToFeed('Guest')">Explore as Guest →</button><div class="switch" id="authSwitch">Already have an account? <b onclick="switchAuth('login')">Log In</b></div></div></div>
+<div class="modal" id="uploadModal"><div class="auth-box"><button class="close-x" onclick="closeUpload()">✕</button><h2>Add a New Dream</h2><p>Share an aesthetic idea — only vibes, no noise.</p><input type="text" id="pinTitle" placeholder="Title - e.g. Cozy Study Desk"><select id="pinCat" style="width:100%;padding:13px;border:1px solid #EEE0E0;background:white;border-radius:14px;margin-bottom:10px"><option value="aesthetic">Aesthetic</option><option value="study">Study</option><option value="food">Food</option><option value="decor">Decor</option><option value="travel">Travel</option></select><input type="text" id="pinImg" placeholder="Paste Image Link"><input type="text" id="pinDesc" placeholder="Describe this dream..."><button class="submit" onclick="addPin()">Publish Dream</button></div></div>
+<footer><h3>Dreams<i>.</i></h3><p>Save what you love. Live what you dream.</p><div class="contact-btns"><a href="https://instagram.com/hmnxcrafts" target="_blank">Instagram — @hmnxcrafts</a><a href="mailto:hamnamanzoor0122@gmail.com">Email — hamnamanzoor0122@gmail.com</a></div><p style="font-size:12px;margin-top:18px;opacity:.5">© 2026 Dreams | Made by Hamna Manzoor</p></footer>
 <script>
+const SUPABASE_URL = "https://letters-and-blooms.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Fsp2VoRwTNNoRvH9pifXDQ_-3Ff57eC";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentCat='all';
-let pins=[
-{title:"Cozy Study Desk",desc:"Warm lamp, cute notebooks, iced coffee. Study but make it dreamy.",cat:"study",likes:214,img:"https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=600"},
-{title:"Pink Cafe Morning",desc:"Strawberry latte, croissant and a soft pink cafe.",cat:"food",likes:342,img:"https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600"},
-{title:"Dreamy Bookshelf",desc:"Books, fairy lights and a cup of tea.",cat:"decor",likes:189,img:"https://images.unsplash.com/photo-1521587760476-6c12a4b040da?w=600"},
-{title:"Lavender Sky",desc:"Purple sunset over calm water.",cat:"travel",likes:456,img:"https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600"},
-{title:"Soft Stationery",desc:"Pastel pens, stickers, journals.",cat:"aesthetic",likes:298,img:"https://images.unsplash.com/photo-1517842645767-c639042777db?w=600"},
-{title:"Matcha Morning",desc:"Iced matcha, journaling and slow mornings.",cat:"food",likes:267,img:"https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=600"},
-{title:"Cozy Bedroom",desc:"White bedding, fairy lights, soft pillows.",cat:"decor",likes:521,img:"https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=600"},
-{title:"Flower Flatlay",desc:"Pink tulips and a book on a pastel table.",cat:"aesthetic",likes:175,img:"https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600"},
-];
-function render(){let q=document.getElementById('searchInput').value.toLowerCase();let grid=document.getElementById('grid');grid.innerHTML='';pins.filter(p=>(currentCat==='all'||p.cat===currentCat)&&p.title.toLowerCase().includes(q)).forEach(p=>{grid.innerHTML+=`<div class="pin"><img src="${p.img}"><div class="pin-info"><h3>${p.title}</h3><p>${p.desc}</p><div class="pin-actions"><span>♡ ${p.likes}</span><button class="save-btn" onclick="this.innerText='Saved ✓';this.classList.add('saved')">Save</button></div></div></div>`;});}
+let pins=[];
+function render(){let q=document.getElementById('searchInput').value.toLowerCase();let grid=document.getElementById('grid');grid.innerHTML='';let filtered=pins.filter(p=>(currentCat==='all'||p.cat===currentCat)&&p.title.toLowerCase().includes(q));if(filtered.length===0){grid.innerHTML='<p style="text-align:center;padding:40px;font-size:18px">No dreams yet ✨ Be the first to upload!</p>';return;}filtered.forEach(p=>{grid.innerHTML+=`<div class="pin"><img src="${p.img}"><div class="pin-info"><h3>${p.title}</h3><p>${p.desc}</p><div class="pin-actions"><span>♡ ${p.likes}</span><button class="save-btn" onclick="this.innerText='Saved ✓'">Save</button></div></div></div>`;});}
+async function loadPins(){let {data}=await supabase.from('dreams_pins').select('*').order('created_at',{ascending:false});if(data){pins=data.map(p=>({title:p.title,desc:p.description,cat:p.category,likes:p.likes,img:p.image_url}));}render();}
 function filterCat(c,btn){currentCat=c;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
 function openAuth(type){document.getElementById('authModal').classList.add('open');switchAuth(type);}
 function closeAuth(){document.getElementById('authModal').classList.remove('open');}
 function switchAuth(type){if(type==='login'){document.getElementById('authTitle').innerText='Welcome back';document.getElementById('authSub').innerText='Log in to see your saved dreams.';document.getElementById('authSubmitBtn').innerText='Log In';document.getElementById('authName').style.display='none';document.getElementById('authSwitch').innerHTML=`Don't have an account? <b onclick="switchAuth('signup')">Sign Up</b>`;}else{document.getElementById('authTitle').innerText='Create your account';document.getElementById('authSub').innerText='Save ideas, make boards, live softly.';document.getElementById('authSubmitBtn').innerText='Create Account';document.getElementById('authName').style.display='block';document.getElementById('authSwitch').innerHTML=`Already have an account? <b onclick="switchAuth('login')">Log In</b>`;}}
-function goToFeed(name){document.getElementById('welcomePage').style.display='none';document.getElementById('mainHeader').classList.add('show');document.getElementById('mainNav').classList.add('show');document.getElementById('grid').classList.add('show');document.getElementById('userNameLabel').innerText='Hi, '+name;document.getElementById('authModal').classList.remove('open');render();window.scrollTo(0,0);}
+function goToFeed(name){document.getElementById('welcomePage').style.display='none';document.getElementById('mainHeader').classList.add('show');document.getElementById('mainNav').classList.add('show');document.getElementById('grid').classList.add('show');document.getElementById('userNameLabel').innerText='Hi, '+name;document.getElementById('authModal').classList.remove('open');loadPins();window.scrollTo(0,0);}
 function googleLogin(){let name=prompt('Demo: Continue with Google - Enter your name','Hamna');if(name)goToFeed(name);}
 function emailAuth(){let name=document.getElementById('authName').value||document.getElementById('authEmail').value.split('@')[0]||'Dreamer';let email=document.getElementById('authEmail').value;if(!email){alert('Please enter email');return;}goToFeed(name);}
 function openUpload(){document.getElementById('uploadModal').classList.add('open');}
 function closeUpload(){document.getElementById('uploadModal').classList.remove('open');}
-function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value||'https://images.unsplash.com/photo-1517842645767-c639042777db?w=600';pins.unshift({title:t,desc:d,cat:c,likes:0,img});render();closeUpload();alert('Your Dream is Published!');}
-render();
+async function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value;if(!img){alert('Please paste image link');return;}await supabase.from('dreams_pins').insert([{title:t,description:d,category:c,image_url:img}]);loadPins();closeUpload();alert('Your Dream is Published for Everyone!');}
+loadPins();
 </script>
 </body>
   </html>
