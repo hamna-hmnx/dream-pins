@@ -45,8 +45,7 @@ header.show{display:flex}
 .pin-info p{font-size:13px;color:#8A7F7F;margin-top:5px;line-height:1.5;font-weight:300}
 .pin-actions{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
 .save-btn{background:#2D2A32;color:white;border:none;padding:8px 16px;border-radius:100px;cursor:pointer;font-size:13px;font-family:'Jost',sans-serif}
-.modal{position:fixed;inset:0;background:rgba(45,42,50,.45);display:none;align-items:center;justify-content:center;z-index:300;padding:16px}
-.modal.open{display:flex}
+.modal{position:fixed;inset:0;background:rgba(45,42,50,.45);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
 .auth-box{background:#FFFBF7;width:100%;max-width:400px;border-radius:24px;padding:32px 28px;text-align:center;position:relative}
 .auth-box h2{font-size:28px;margin-bottom:6px}
 .auth-box p{color:#8A7F7F;font-size:14px;margin-bottom:20px;font-weight:300}
@@ -87,22 +86,27 @@ footer p{opacity:.7;font-size:14px;margin:10px 0;font-weight:300}
 <script>
 const SUPABASE_URL = "https://letters-and-blooms.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Fsp2VoRwTNNoRvH9pifXDQ_-3Ff57eC";
-let supabase = null;
-try { supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e){ console.log("Supabase init failed, buttons will still work", e); }
+let supabaseClient = null;
+try { supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e){ console.log(e); }
 let currentCat='all';
 let pins=[];
 function render(){let q=document.getElementById('searchInput').value.toLowerCase();let grid=document.getElementById('grid');grid.innerHTML='';let filtered=pins.filter(p=>(currentCat==='all'||p.cat===currentCat)&&p.title.toLowerCase().includes(q));if(filtered.length===0){grid.innerHTML='<p style="text-align:center;padding:40px;font-size:18px">No dreams yet ✨ Be the first to upload!</p>';return;}filtered.forEach(p=>{grid.innerHTML+=`<div class="pin"><img src="${p.img}"><div class="pin-info"><h3>${p.title}</h3><p>${p.desc}</p><div class="pin-actions"><span>♡ ${p.likes}</span><button class="save-btn" onclick="this.innerText='Saved ✓'">Save</button></div></div></div>`;});}
-async function loadPins(){if(!supabase){render();return;}try{let {data}=await supabase.from('dreams_pins').select('*').order('created_at',{ascending:false});if(data){pins=data.map(p=>({title:p.title,desc:p.description,cat:p.category,likes:p.likes,img:p.image_url}));}}catch(e){console.log(e);}render();}
+async function loadPins(){if(!supabaseClient){render();return;}try{let {data}=await supabaseClient.from('dreams_pins').select('*').order('created_at',{ascending:false});if(data){pins=data.map(p=>({title:p.title,desc:p.description,cat:p.category,likes:p.likes,img:p.image_url}));}}catch(e){console.log(e);}render();}
 function filterCat(c,btn){currentCat=c;document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
-function openAuth(type){console.log("openAuth",type);document.getElementById('authModal').classList.add('open');switchAuth(type);}
-function closeAuth(){document.getElementById('authModal').classList.remove('open');}
-function switchAuth(type){if(type==='login'){document.getElementById('authTitle').innerText='Welcome back';document.getElementById('authSub').innerText='Log in to see your saved dreams.';document.getElementById('authSubmitBtn').innerText='Log In';document.getElementById('authName').style.display='none';document.getElementById('authSwitch').innerHTML=`Don't have an account? <b onclick="switchAuth('signup')">Sign Up</b>`;}else{document.getElementById('authTitle').innerText='Create your account';document.getElementById('authSub').innerText='Save ideas, make boards, live softly.';document.getElementById('authSubmitBtn').innerText='Create Account';document.getElementById('authName').style.display='block';document.getElementById('authSwitch').innerHTML=`Already have an account? <b onclick="switchAuth('login')">Log In</b>`;}}
-function goToFeed(name){document.getElementById('welcomePage').style.display='none';document.getElementById('mainHeader').classList.add('show');document.getElementById('mainNav').classList.add('show');document.getElementById('grid').classList.add('show');document.getElementById('userNameLabel').innerText='Hi, '+name;document.getElementById('authModal').classList.remove('open');loadPins();window.scrollTo(0,0);}
+function openAuth(type){
+  var m=document.getElementById('authModal');
+  m.style.display='flex';
+  if(type==='login'){document.getElementById('authTitle').innerText='Welcome back';document.getElementById('authSub').innerText='Log in to see your saved dreams.';document.getElementById('authSubmitBtn').innerText='Log In';document.getElementById('authName').style.display='none';document.getElementById('authSwitch').innerHTML=`Don't have an account? <b onclick="switchAuth('signup')">Sign Up</b>`;}
+  else{document.getElementById('authTitle').innerText='Create your account';document.getElementById('authSub').innerText='Save ideas, make boards, live softly.';document.getElementById('authSubmitBtn').innerText='Create Account';document.getElementById('authName').style.display='block';document.getElementById('authSwitch').innerHTML=`Already have an account? <b onclick="switchAuth('login')">Log In</b>`;}
+}
+function closeAuth(){document.getElementById('authModal').style.display='none';}
+function switchAuth(type){openAuth(type);}
+function goToFeed(name){document.getElementById('welcomePage').style.display='none';document.getElementById('mainHeader').classList.add('show');document.getElementById('mainNav').classList.add('show');document.getElementById('grid').classList.add('show');document.getElementById('userNameLabel').innerText='Hi, '+name;document.getElementById('authModal').style.display='none';loadPins();window.scrollTo(0,0);}
 function googleLogin(){let name=prompt('Demo: Continue with Google - Enter your name','Hamna');if(name)goToFeed(name);}
 function emailAuth(){let name=document.getElementById('authName').value||document.getElementById('authEmail').value.split('@')[0]||'Dreamer';let email=document.getElementById('authEmail').value;if(!email){alert('Please enter email');return;}goToFeed(name);}
-function openUpload(){document.getElementById('uploadModal').classList.add('open');}
-function closeUpload(){document.getElementById('uploadModal').classList.remove('open');}
-async function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value;if(!img){alert('Please paste image link');return;}if(supabase){try{await supabase.from('dreams_pins').insert([{title:t,description:d,category:c,image_url:img}]);}catch(e){console.log(e);}}loadPins();closeUpload();alert('Your Dream is Published for Everyone!');}
+function openUpload(){document.getElementById('uploadModal').style.display='flex';}
+function closeUpload(){document.getElementById('uploadModal').style.display='none';}
+async function addPin(){let t=document.getElementById('pinTitle').value||'My Dream';let c=document.getElementById('pinCat').value;let d=document.getElementById('pinDesc').value||'A beautiful dream saved by you.';let img=document.getElementById('pinImg').value;if(!img){alert('Please paste image link');return;}if(supabaseClient){try{await supabaseClient.from('dreams_pins').insert([{title:t,description:d,category:c,image_url:img}]);}catch(e){console.log(e);}}loadPins();closeUpload();alert('Your Dream is Published for Everyone!');}
 loadPins();
 </script>
 </body>
